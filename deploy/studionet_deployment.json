@@ -1,70 +1,298 @@
 {
-  "network": "studionet",
-  "rpc_url": "https://studio.genlayer.com/api",
-  "explorer_url": "https://explorer-studio.genlayer.com/address/0xCCe3368193be3D85079397db5eA65f9699F474Fe",
   "contract_name": "GridPulse",
-  "contract_address": "0xCCe3368193be3D85079397db5eA65f9699F474Fe",
-  "deployer": "0x2D3c860c831f11b50fde5eD26ab553a28824abAb",
-  "buyer": "0x617d422fea9107aB871CB51f50170EdF50fCe669",
-  "deployed_at": "2026-12-14T16:22:13.992656+00:00",
-  "transactions": {
-    "deploy": "0x52a5700a4083c340901f7621998894914344245a787d4665595c7fee5bbf1c2c",
-    "open_hedge_1": "0x7a9ecf1c21884012c6d47a58e57dc3bfc428b3d321b7cb1ae5e85997ffd6bf60",
-    "open_hedge_2": "0xcee74bb591c2acd19536e61104aba8d48109e5491c43e6fbfa08a025dda09723",
-    "report_curtailment": "0x7a04787c9209f46116f1b1d9546ef5c8c7c28b9c0edcbcb8bef5fa17b5a73026",
-    "settle_curtailment": "0x6f8063a2252f71a81ae1963086634742fa00947bdf873cdeb05c95403059d27e"
+  "network": "GenLayer StudioNet",
+  "rpc_url": "https://studio.genlayer.com/api",
+  "explorer_url": "https://explorer-studio.genlayer.com/address/0x40d27e82efeDBB849ffC8B0B63155c3b4F33E0f2",
+  "contract_address": "0x40d27e82efeDBB849ffC8B0B63155c3b4F33E0f2",
+  "fixture_commit": "c46afb565ac351e656c75cbff733f3cc6dd04472",
+  "actors": {
+    "generator": "0x2c952Cb01A026dDa60c9513D73C5692B8A8Ab9AA",
+    "buyer": "0xf800E171d962891236d196EdB29C021B922bbB6f"
+  },
+  "deployed_at": "2026-12-14T17:30:42.590914+00:00",
+  "transactions": [
+    {
+      "label": "deploy GridPulse",
+      "tx_hash": "0x5ec042c6a49ea9377a57abeb0ae052faee14c726a86b15f25109a3b6ce0c4206",
+      "status": "FINALIZED",
+      "execution_result": "SUCCESS",
+      "votes": {
+        "0x240d2d7c8DF220110c26cfFFC532479319Cca0dC": "idle",
+        "0x4eeaD269a60bB89c98a23c1BCd0bd101CafD90E0": "agree",
+        "0x5e880d85a70De78dDEf86236d57c42e73F560615": "idle",
+        "0x6DC61b906F74F44612c5545b0b79486133B3556d": "agree",
+        "0x88E148Da14d45c5a5DD2DB25E776eBCBCe0Df539": "agree"
+      }
+    },
+    {
+      "label": "open_hedge #1 (ERCOT Wind)",
+      "tx_hash": "0x9bb950c18068e6f4d9f3850d1208beb2ef1217f4908b9be49859458381a44344",
+      "status": "FINALIZED",
+      "execution_result": "SUCCESS",
+      "votes": {
+        "0x1B490819e040562a5fb40CD64B1c70D4419c38d1": "agree",
+        "0x22Eda431B7fBC1216baE3b077a78c973a8719c58": "idle",
+        "0x6DC61b906F74F44612c5545b0b79486133B3556d": "idle",
+        "0x813890bC5bEDEB4F5437570962379F04738F18Cb": "agree",
+        "0xee46B9Dc4c860149B1d140840284e5374854e746": "agree"
+      }
+    },
+    {
+      "label": "open_hedge #2 (CAISO Solar)",
+      "tx_hash": "0x89a5daf1c1878f1b457d92d7eae319c8465b82043874ec042f9a979c9a85ecdc",
+      "status": "FINALIZED",
+      "execution_result": "SUCCESS",
+      "votes": {
+        "0x19a02f95418A6c76091CDA37C4fc542CA82805c9": "agree",
+        "0x21e4F7ba6Ec0fbf70C019fbc0F9A797c3ed1F969": "agree",
+        "0x22Eda431B7fBC1216baE3b077a78c973a8719c58": "idle",
+        "0x4eeaD269a60bB89c98a23c1BCd0bd101CafD90E0": "idle",
+        "0x813890bC5bEDEB4F5437570962379F04738F18Cb": "agree"
+      }
+    },
+    {
+      "label": "open_hedge #3 (ENTSO-E Offshore)",
+      "tx_hash": "0x30f87f15c240ee3b97efe9f40c25038d17c475a7a4ee512f5f01fabf0a076d18",
+      "status": "FINALIZED",
+      "execution_result": "SUCCESS",
+      "votes": {
+        "0x23A15A452F19D1B616276fedC5B8B51d69082959": "idle",
+        "0x5e880d85a70De78dDEf86236d57c42e73F560615": "agree",
+        "0x6DC61b906F74F44612c5545b0b79486133B3556d": "agree",
+        "0x725Ab89db6A9DD886Ba71Bc5E63a01070C325bE3": "agree",
+        "0xee46B9Dc4c860149B1d140840284e5374854e746": "idle"
+      }
+    },
+    {
+      "label": "report_curtailment #1 (ERCOT EEA 3)",
+      "tx_hash": "0x1b8f6d8d94af5505781b972334606c3b4802024c85f74d36b941d82303133c82",
+      "status": "FINALIZED",
+      "execution_result": "SUCCESS",
+      "votes": {
+        "0x22Eda431B7fBC1216baE3b077a78c973a8719c58": "agree",
+        "0x23A15A452F19D1B616276fedC5B8B51d69082959": "idle",
+        "0x5744305308D62592B7De585e1999c4Ea51E03C29": "agree",
+        "0x6fe9DE3d0adc76D6416A13CD8107aaE49A3CF98F": "agree",
+        "0xE74a9088aD4d6dBf3C8cABcC0B91072d2a8c8afa": "agree"
+      }
+    },
+    {
+      "label": "settle_curtailment #1 (live LLM -> EMERGENCY_SHED)",
+      "tx_hash": "0x1ebd37271b88de09f08bab0ad5951c25e38e20c608421b877f9eb447f791c46a",
+      "status": "FINALIZED",
+      "execution_result": "SUCCESS",
+      "votes": {
+        "0x534af64FFB6796Bc69aBf4C26c50788F1fFAfe56": "idle",
+        "0x5e880d85a70De78dDEf86236d57c42e73F560615": "idle",
+        "0x6fe9DE3d0adc76D6416A13CD8107aaE49A3CF98F": "agree",
+        "0x88E148Da14d45c5a5DD2DB25E776eBCBCe0Df539": "agree",
+        "0xee46B9Dc4c860149B1d140840284e5374854e746": "agree"
+      }
+    },
+    {
+      "label": "report_curtailment #2 (CAISO Advisory)",
+      "tx_hash": "0x18c20a0ae5aa1a2e08a5ea2ea35b005e789bdb005a760dfc5c2164430e89267e",
+      "status": "FINALIZED",
+      "execution_result": "SUCCESS",
+      "votes": {
+        "0x19a02f95418A6c76091CDA37C4fc542CA82805c9": "idle",
+        "0x5744305308D62592B7De585e1999c4Ea51E03C29": "agree",
+        "0x5e880d85a70De78dDEf86236d57c42e73F560615": "idle",
+        "0x813890bC5bEDEB4F5437570962379F04738F18Cb": "agree",
+        "0xee46B9Dc4c860149B1d140840284e5374854e746": "agree"
+      }
+    },
+    {
+      "label": "settle_curtailment #2 (live LLM -> ADVISORY_CURTAILMENT)",
+      "tx_hash": "0x5e58f668064cf8272d15920d3d3e2869dadd5959997e4db9a835a31bd61a0f5b",
+      "status": "FINALIZED",
+      "execution_result": "SUCCESS",
+      "votes": {
+        "0x19a02f95418A6c76091CDA37C4fc542CA82805c9": "idle",
+        "0x21e4F7ba6Ec0fbf70C019fbc0F9A797c3ed1F969": "idle",
+        "0x4eeaD269a60bB89c98a23c1BCd0bd101CafD90E0": "agree",
+        "0x5e880d85a70De78dDEf86236d57c42e73F560615": "agree",
+        "0xE74a9088aD4d6dBf3C8cABcC0B91072d2a8c8afa": "agree"
+      }
+    },
+    {
+      "label": "report_curtailment #3 (ENTSO-E Normal)",
+      "tx_hash": "0x93f3aced4719701d883347421a97c9c877c6a5174a29a5cf2b5f82acc44d810c",
+      "status": "FINALIZED",
+      "execution_result": "SUCCESS",
+      "votes": {
+        "0x22Eda431B7fBC1216baE3b077a78c973a8719c58": "idle",
+        "0x534af64FFB6796Bc69aBf4C26c50788F1fFAfe56": "agree",
+        "0x5e880d85a70De78dDEf86236d57c42e73F560615": "agree",
+        "0x725Ab89db6A9DD886Ba71Bc5E63a01070C325bE3": "idle",
+        "0xe358f855C96d8E7243836cf986eb037175B9467e": "agree"
+      }
+    },
+    {
+      "label": "settle_curtailment #3 (live LLM -> NORMAL)",
+      "tx_hash": "0x5665685a3552e5cf9a8f18bc72052afa92b99d572202dfbde8c2c8da02aaab6c",
+      "status": "FINALIZED",
+      "execution_result": "SUCCESS",
+      "votes": {
+        "0x19a02f95418A6c76091CDA37C4fc542CA82805c9": "idle",
+        "0x534af64FFB6796Bc69aBf4C26c50788F1fFAfe56": "agree",
+        "0x5744305308D62592B7De585e1999c4Ea51E03C29": "agree",
+        "0x6DC61b906F74F44612c5545b0b79486133B3556d": "idle",
+        "0x88E148Da14d45c5a5DD2DB25E776eBCBCe0Df539": "agree"
+      }
+    },
+    {
+      "label": "claim_payout (buyer 135,000 wei emit_transfer)",
+      "tx_hash": "0x21c5c2531b6de3fa6e3db53e5d646a99a9672dcd441aa478bb0b317f38964746",
+      "status": "FINALIZED",
+      "execution_result": "SUCCESS",
+      "votes": {
+        "0x4eeaD269a60bB89c98a23c1BCd0bd101CafD90E0": "idle",
+        "0x6fe9DE3d0adc76D6416A13CD8107aaE49A3CF98F": "agree",
+        "0x725Ab89db6A9DD886Ba71Bc5E63a01070C325bE3": "agree",
+        "0x88E148Da14d45c5a5DD2DB25E776eBCBCe0Df539": "idle",
+        "0xBE58b43DF1d991e054F743Cc5571dD7029F3B888": "agree"
+      }
+    }
+  ],
+  "accounting": {
+    "claimable_pool_wei": 0,
+    "conservation_ok": true,
+    "locked_wei": 145000,
+    "net_liabilities_wei": 145000,
+    "total_credits_adjusted_mwh": 1550,
+    "total_deposited_wei": 280000,
+    "total_settled_payouts_wei": 135000,
+    "withdrawn_wei": 135000,
+    "live_eth_getBalance_wei": 145000,
+    "balance_matches_liabilities": true
   },
   "dashboard": {
     "events": [
       {
-        "bulletin_url": "https://www.rfc-editor.org/rfc/rfc2119.txt",
-        "credit_adjustment_mwh": 0,
+        "bulletin_url": "https://raw.githubusercontent.com/khezzed/GridPulse/c46afb565ac351e656c75cbff733f3cc6dd04472/fixtures/ercot_eea3_emergency_shed.txt",
+        "credit_adjustment_mwh": 1200,
+        "curtailed_mw_note": "180 MW wind shed",
         "event_id": 1,
         "hedge_id": 1,
-        "payout_amount": 0,
-        "quote": "",
-        "reporter": "0x2D3c860c831f11b50fde5eD26ab553a28824abAb",
-        "severity": "UNVERIFIABLE_SOURCE",
-        "slice_digest": "7fb6ed88527304c4bfb49d528ce850a7cf45534543baf840cd2911e54829f8ed",
+        "payout_wei": 100000,
+        "quote": "ERCOT has declared an Emergency Energy Alert Level 3 (EEA 3) and ordered mandatory emergency wind generation shed across West Texas Wind Array 4 (180 MW curtail",
+        "reporter": "0xf800E171d962891236d196EdB29C021B922bbB6f",
+        "severity": "EMERGENCY_SHED",
+        "slice_digest": "0990b1f4ee6fe14f0377e4b898984bb800ba05e881a4fc589398837a7e58cf78",
+        "status": "VERIFIED",
+        "window_label": "2026-12-14T14:00Z"
+      },
+      {
+        "bulletin_url": "https://raw.githubusercontent.com/khezzed/GridPulse/c46afb565ac351e656c75cbff733f3cc6dd04472/fixtures/caiso_advisory_curtailment.txt",
+        "credit_adjustment_mwh": 350,
+        "curtailed_mw_note": "84 MW solar curtailed (35% partial economic dispatch curtailment",
+        "event_id": 2,
+        "hedge_id": 2,
+        "payout_wei": 35000,
+        "quote": "Partial curtailment of 84 MW (35% output reduction) is in effect for the 2026-12-14T18:00Z dispatch window.",
+        "reporter": "0xf800E171d962891236d196EdB29C021B922bbB6f",
+        "severity": "ADVISORY_CURTAILMENT",
+        "slice_digest": "106c158601c02a52fbfdd8a27ef84cabf04e8df161786bdb3c4b7d1e863c5c2b",
+        "status": "VERIFIED",
+        "window_label": "2026-12-14T18:00Z"
+      },
+      {
+        "bulletin_url": "https://raw.githubusercontent.com/khezzed/GridPulse/c46afb565ac351e656c75cbff733f3cc6dd04472/fixtures/entsoe_normal_ops.txt",
+        "credit_adjustment_mwh": 0,
+        "curtailed_mw_note": "",
+        "event_id": 3,
+        "hedge_id": 3,
+        "payout_wei": 0,
+        "quote": "Status: NORMAL OPERATIONS. All North Sea Offshore Wind interconnectors and regional substations are operating within nominal frequency and thermal margins",
+        "reporter": "0xf800E171d962891236d196EdB29C021B922bbB6f",
+        "severity": "NORMAL",
+        "slice_digest": "6b3d411c4f66c7bc83e9018b115b5ccd3a975ec21a091918f6681a91849ed072",
         "status": "DISMISSED",
-        "window_label": "2026-12-14T16:00Z"
+        "window_label": "2026-12-14T10:00Z"
       }
     ],
     "hedges": [
       {
-        "buyer": "0x617d422fea9107aB871CB51f50170EdF50fCe669",
+        "allowed_hosts": [
+          "ercot.com",
+          "caiso.com",
+          "transparency.entsoe.eu",
+          "raw.githubusercontent.com"
+        ],
+        "buyer": "0xf800E171d962891236d196EdB29C021B922bbB6f",
         "capacity_mw": 180,
         "carbon_credits_mwh": 1200,
-        "events_settled": 0,
-        "generator": "0x2D3c860c831f11b50fde5eD26ab553a28824abAb",
+        "events_settled": 1,
+        "expiry_ts": 1799860950,
+        "generator": "0x2c952Cb01A026dDa60c9513D73C5692B8A8Ab9AA",
         "grid_region": "ERCOT",
         "hedge_id": 1,
-        "notional_pool": 20000,
-        "remaining_pool": 20000,
+        "notional_pool_wei": 100000,
+        "pending_events": 0,
+        "remaining_credits_mwh": 0,
+        "remaining_pool_wei": 0,
         "site_name": "West Texas Wind Array 4",
-        "status": "ACTIVE",
+        "status": "SETTLED",
         "trigger_rule": "Trigger on ERCOT EEA Level 2/3 or forced transmission curtailment."
       },
       {
-        "buyer": "0x617d422fea9107aB871CB51f50170EdF50fCe669",
+        "allowed_hosts": [
+          "ercot.com",
+          "caiso.com",
+          "transparency.entsoe.eu",
+          "raw.githubusercontent.com"
+        ],
+        "buyer": "0xf800E171d962891236d196EdB29C021B922bbB6f",
         "capacity_mw": 240,
-        "carbon_credits_mwh": 900,
-        "events_settled": 0,
-        "generator": "0x2D3c860c831f11b50fde5eD26ab553a28824abAb",
+        "carbon_credits_mwh": 1000,
+        "events_settled": 1,
+        "expiry_ts": 1799860996,
+        "generator": "0x2c952Cb01A026dDa60c9513D73C5692B8A8Ab9AA",
         "grid_region": "CAISO",
         "hedge_id": 2,
-        "notional_pool": 15000,
-        "remaining_pool": 15000,
+        "notional_pool_wei": 100000,
+        "pending_events": 0,
+        "remaining_credits_mwh": 650,
+        "remaining_pool_wei": 65000,
         "site_name": "Mojave Solar Park B",
         "status": "ACTIVE",
-        "trigger_rule": "Trigger on CAISO Flex Alert or economic dispatch curtailment advisory."
+        "trigger_rule": "Trigger on CAISO economic dispatch curtailment advisory or Flex Alert."
+      },
+      {
+        "allowed_hosts": [
+          "ercot.com",
+          "caiso.com",
+          "transparency.entsoe.eu",
+          "raw.githubusercontent.com"
+        ],
+        "buyer": "0xf800E171d962891236d196EdB29C021B922bbB6f",
+        "capacity_mw": 320,
+        "carbon_credits_mwh": 1500,
+        "events_settled": 0,
+        "expiry_ts": 1799861042,
+        "generator": "0x2c952Cb01A026dDa60c9513D73C5692B8A8Ab9AA",
+        "grid_region": "ENTSO-E",
+        "hedge_id": 3,
+        "notional_pool_wei": 80000,
+        "pending_events": 0,
+        "remaining_credits_mwh": 1500,
+        "remaining_pool_wei": 80000,
+        "site_name": "North Sea Offshore 7",
+        "status": "ACTIVE",
+        "trigger_rule": "Trigger on ENTSO-E interconnector congestion curtailment or emergency shed."
       }
     ],
     "stats": {
-      "event_count": 1,
-      "hedge_count": 2,
-      "total_notional_locked": 35000,
-      "total_settled_payouts": 0
+      "claimable_pool_wei": 0,
+      "conservation_ok": true,
+      "event_count": 3,
+      "hedge_count": 3,
+      "locked_wei": 145000,
+      "total_credits_adjusted_mwh": 1550,
+      "total_deposited_wei": 280000,
+      "total_settled_payouts_wei": 135000,
+      "withdrawn_wei": 135000
     }
   }
 }
