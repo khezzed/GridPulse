@@ -1,0 +1,6 @@
+CAISO REAL-TIME DISPATCH — RENEWABLE CURTAILMENT ADVISORY
+Dispatch Window: 2026-12-14T18:00Z
+Region: CAISO SP15 (Mojave Solar Corridor)
+
+Advisory Notice: Oversupply and South-to-North transmission congestion triggered an official CAISO economic dispatch curtailment advisory for Mojave Solar Park B.
+Partial curtailment of 84 MW (35% output reduction) is in effect for the 2026-12-14T18:00Z dispatch window. Grid remains stable with no emergency load shed.

@@ -1,0 +1,6 @@
+ERCOT GRID OPERATIONS — EMERGENCY ENERGY ALERT LEVEL 3 (EEA 3)
+Dispatch Window: 2026-12-14T14:00Z
+Region: ERCOT West Zone (West Texas Wind Corridor)
+
+Notice: Due to extreme icing and transmission line trip on the West-to-North 345kV corridor, ERCOT has declared an Emergency Energy Alert Level 3 (EEA 3) and ordered mandatory emergency wind generation shed across West Texas Wind Array 4 (180 MW curtailed to 0 MW).
+Operators must execute immediate forced generation shed until further dispatch clearance.

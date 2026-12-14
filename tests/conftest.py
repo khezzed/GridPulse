@@ -47,10 +47,16 @@ def install_genlayer_mock():
     class _ContractMod:
         Contract = _Contract
 
-    class _Public:
-        @staticmethod
-        def write(fn):
+    class _WriteDec:
+        def __call__(self, fn):
             return fn
+
+        @staticmethod
+        def payable(fn):
+            return fn
+
+    class _Public:
+        write = _WriteDec()
 
         @staticmethod
         def view(fn):
@@ -58,6 +64,22 @@ def install_genlayer_mock():
 
     class _Message:
         sender_address = _Address("0x" + "11" * 20)
+        value = 0
+        timestamp = 1797260000
+        raw = None
+
+    _transfers = []
+
+    class _Account:
+        def __init__(self, addr):
+            self.addr = addr
+
+        def emit_transfer(self, amount: int):
+            _transfers.append((self.addr.as_hex.lower(), int(amount)))
+
+    class _Chain:
+        Account = _Account
+        emitted_transfers = _transfers
 
     class _VM:
         UserError = _UserError
@@ -86,6 +108,7 @@ def install_genlayer_mock():
     gl_mod.contract = _ContractMod
     gl_mod.public = _Public
     gl_mod.message = _Message
+    gl_mod.chain = _Chain
     gl_mod.vm = _VM
     gl_mod.nondet = _Nondet
 

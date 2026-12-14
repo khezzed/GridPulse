@@ -1,0 +1,5 @@
+ENTSO-E DAILY SYSTEM ADEQUACY BULLETIN
+Dispatch Window: 2026-12-14T10:00Z
+Region: ENTSO-E North Sea Interconnectors
+
+Status: NORMAL OPERATIONS. All North Sea Offshore Wind interconnectors and regional substations are operating within nominal frequency and thermal margins with zero curtailment advisories or emergency load sheds.

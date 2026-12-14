@@ -1,24 +1,20 @@
 import json
 import pathlib
 import sys
-
 import pytest
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "contracts"))
 
 import genlayer as gl  # noqa: E402
-from grid_pulse import (  # noqa: E402
-    EVENT_DISMISSED,
-    EVENT_VERIFIED,
-    HEDGE_ACTIVE,
-    HEDGE_SETTLED,
-    SEV_ADVISORY,
-    SEV_EMERGENCY,
-    SEV_NORMAL,
-    SEV_UNVERIFIABLE,
-    GridPulse,
-)
+from genlayer.types import Address  # noqa: E402
+import grid_pulse as gp_mod  # noqa: E402
+
+GENERATOR = Address("0x" + "11" * 20)
+BUYER = Address("0x" + "22" * 20)
+ATTACKER = Address("0x" + "99" * 20)
+
+HOSTS = json.dumps(["ercot.com", "caiso.com", "raw.githubusercontent.com"])
 
 
 class _Resp:
@@ -27,118 +23,158 @@ class _Resp:
         self.body = text.encode("utf-8")
 
 
-def _new_contract() -> GridPulse:
-    gp = GridPulse()
-    gp.hedges = gl.storage.TreeMap()
-    gp.events = gl.storage.TreeMap()
-    gp.hedge_ids = gl.storage.DynArray()
-    gp.event_ids = gl.storage.DynArray()
-    return gp
+def _new_contract() -> gp_mod.GridPulse:
+    gl.chain.emitted_transfers.clear()
+    gl.message.timestamp = 1797260000
+    gl.message.sender_address = GENERATOR
+    gl.message.value = 0
+    c = gp_mod.GridPulse()
+    c.hedges = gl.storage.TreeMap()
+    c.events = gl.storage.TreeMap()
+    c.window_lock = gl.storage.TreeMap()
+    c.bulletin_lock = gl.storage.TreeMap()
+    c.claimable_wei = gl.storage.TreeMap()
+    c.hedge_ids = gl.storage.DynArray()
+    c.event_ids = gl.storage.DynArray()
+    return c
 
 
-BUYER = "0x" + "22" * 20
-
-
-def test_emergency_shed_full_payout(monkeypatch):
-    gp = _new_contract()
-    hid = gp.open_hedge(
-        BUYER,
-        "West Texas Wind Array 4",
-        "ERCOT",
-        180,
-        20000,
-        1200,
-        "Trigger on ERCOT EEA Level 2/3 or forced transmission curtailment.",
+def _open(c: gp_mod.GridPulse, notional: int = 100_000, credits: int = 1000, region: str = "CAISO") -> int:
+    gl.message.sender_address = GENERATOR
+    gl.message.value = notional
+    return c.open_hedge(
+        BUYER.as_hex,
+        "Mojave Solar Park B",
+        region,
+        240,
+        credits,
+        "Trigger on CAISO economic dispatch curtailment or emergency shed.",
+        HOSTS,
+        86400,
     )
-    assert hid == 1
 
-    eid = gp.report_curtailment(1, "https://example.org/ercot-alert", "2026-12-14T14:00Z")
-    assert eid == 1
 
-    doc = "ERCOT Operating Bulletin 2026-12-14T14:00Z: EEA Level 3 declared, mandatory wind generation shed ordered."
-    monkeypatch.setattr(gl.nondet.web, "get", lambda _url: _Resp(200, doc))
+def test_advisory_then_emergency_caps_credits_and_conserves_gen(monkeypatch):
+    c = _new_contract()
+    hid = _open(c, 100_000, 1000, "CAISO")
+
+    # Buyer reports advisory #1 -> 35% payout & 350 MWh credit adjustment
+    gl.message.sender_address = BUYER
+    eid1 = c.report_curtailment(hid, "https://caiso.com/adv-1.txt", "2026-12-14T18:00Z")
+
+    # Replay of same window or same URL blocked immediately!
+    with pytest.raises(gl.vm.UserError, match="Duplicate or already-settled"):
+        c.report_curtailment(hid, "https://caiso.com/adv-2.txt", "2026-12-14T18:00Z")
+    with pytest.raises(gl.vm.UserError, match="Duplicate or already-settled"):
+        c.report_curtailment(hid, "https://caiso.com/adv-1.txt", "2026-12-14T19:00Z")
+
+    doc1 = "CAISO economic dispatch curtailment advisory for Mojave Solar Park B, 84 MW reduced."
+    monkeypatch.setattr(gl.nondet.web, "get", lambda _u: _Resp(200, doc1))
     monkeypatch.setattr(
         gl.nondet,
         "exec_prompt",
         lambda _p, response_format="json": json.dumps({
-            "severity": SEV_EMERGENCY,
-            "quote": "EEA Level 3 declared, mandatory wind generation shed ordered.",
+            "severity": gp_mod.SEV_ADVISORY,
+            "curtailed_mw_note": "84 MW solar curtailed",
+            "quote": "CAISO economic dispatch curtailment advisory for Mojave Solar Park B",
         }),
     )
+    out1 = json.loads(c.settle_curtailment(eid1))
+    assert out1["payout_wei"] == 35_000
+    assert out1["credit_adjustment_mwh"] == 350
+    assert out1["remaining_credits_mwh"] == 650
 
-    out = json.loads(gp.settle_curtailment(1))
-    assert out["severity"] == SEV_EMERGENCY
-    assert out["payout_amount"] == 20000
-    assert out["credit_adjustment_mwh"] == 1200
-
-    dash = json.loads(gp.get_dashboard())
-    assert dash["hedges"][0]["status"] == HEDGE_SETTLED
-    assert dash["hedges"][0]["remaining_pool"] == 0
-    assert dash["events"][0]["status"] == EVENT_VERIFIED
-
-
-def test_advisory_curtailment_partial_payout(monkeypatch):
-    gp = _new_contract()
-    gp.open_hedge(BUYER, "Mojave Solar Park", "CAISO", 240, 10000, 1000, "CAISO Flex Alert curtailment")
-    gp.report_curtailment(1, "https://example.org/caiso", "2026-12-14T18:00Z")
-
-    doc = "CAISO Grid Advisory 2026-12-14T18:00Z: Economic dispatch curtailment advisory active for Mojave Solar."
-    monkeypatch.setattr(gl.nondet.web, "get", lambda _url: _Resp(200, doc))
+    # Emergency shed #2 on a new window -> capped at remaining 65,000 wei & remaining 650 MWh (NEVER >100%!)
+    eid2 = c.report_curtailment(hid, "https://caiso.com/emg-2.txt", "2026-12-14T20:00Z")
+    doc2 = "CAISO EEA Level 3 emergency shed across Mojave Solar Park B, forced shutdown."
+    monkeypatch.setattr(gl.nondet.web, "get", lambda _u: _Resp(200, doc2))
     monkeypatch.setattr(
         gl.nondet,
         "exec_prompt",
         lambda _p, response_format="json": json.dumps({
-            "severity": SEV_ADVISORY,
-            "quote": "Economic dispatch curtailment advisory active for Mojave Solar.",
+            "severity": gp_mod.SEV_EMERGENCY,
+            "curtailed_mw_note": "240 MW forced shed",
+            "quote": "CAISO EEA Level 3 emergency shed across Mojave Solar Park B",
         }),
     )
+    out2 = json.loads(c.settle_curtailment(eid2))
+    assert out2["payout_wei"] == 65_000
+    assert out2["credit_adjustment_mwh"] == 650
+    assert out2["remaining_credits_mwh"] == 0
 
-    out = json.loads(gp.settle_curtailment(1))
-    assert out["severity"] == SEV_ADVISORY
-    assert out["payout_amount"] == 3500
-    assert out["credit_adjustment_mwh"] == 350
-    dash = json.loads(gp.get_dashboard())
-    assert dash["hedges"][0]["status"] == HEDGE_ACTIVE
-    assert dash["hedges"][0]["remaining_pool"] == 6500
+    # Buyer withdraws full 100,000 wei via CEI emit_transfer
+    gl.message.sender_address = BUYER
+    assert c.claim_payout() == 100_000
+    assert gl.chain.emitted_transfers[-1] == (BUYER.as_hex.lower(), 100_000)
+
+    acc = json.loads(c.get_accounting())
+    assert acc["conservation_ok"] is True
+    assert acc["total_credits_adjusted_mwh"] == 1000
+    assert acc["locked_wei"] == 0
 
 
-def test_normal_grid_dismisses_event(monkeypatch):
-    gp = _new_contract()
-    gp.open_hedge(BUYER, "North Sea Offshore B", "ENTSO-E", 400, 15000, 2000, "Forced offshore curtailment")
-    gp.report_curtailment(1, "https://example.org/entsoe", "2026-12-14T10:00Z")
+def test_access_control_host_guard_and_expiry_refund(monkeypatch):
+    c = _new_contract()
+    hid = _open(c, 50_000, 500, "ERCOT")
 
-    doc = "ENTSO-E Daily Grid Report: All North Sea interconnectors operating under normal conditions."
-    monkeypatch.setattr(gl.nondet.web, "get", lambda _url: _Resp(200, doc))
+    # Third-party attacker cannot report curtailment on bilateral hedge
+    gl.message.sender_address = ATTACKER
+    with pytest.raises(gl.vm.UserError, match="Only hedge generator or buyer"):
+        c.report_curtailment(hid, "https://ercot.com/eea3.txt", "2026-12-14T14:00Z")
+
+    # Spoofed host rejected
+    gl.message.sender_address = BUYER
+    with pytest.raises(gl.vm.UserError, match="not in hedge allowed_bulletin_hosts"):
+        c.report_curtailment(hid, "https://fake-grid.evil/eea3.txt", "2026-12-14T14:00Z")
+
+    # Normal bulletin dismisses event and releases window lock
+    eid = c.report_curtailment(hid, "https://ercot.com/normal.txt", "2026-12-14T10:00Z")
+    doc = "ERCOT operating status NORMAL OPERATIONS with zero curtailment advisories."
+    monkeypatch.setattr(gl.nondet.web, "get", lambda _u: _Resp(200, doc))
     monkeypatch.setattr(
         gl.nondet,
         "exec_prompt",
         lambda _p, response_format="json": json.dumps({
-            "severity": SEV_NORMAL,
-            "quote": "All North Sea interconnectors operating under normal conditions.",
+            "severity": gp_mod.SEV_NORMAL,
+            "curtailed_mw_note": "0 MW",
+            "quote": "ERCOT operating status NORMAL OPERATIONS with zero curtailment advisories.",
         }),
     )
+    out = json.loads(c.settle_curtailment(eid))
+    assert out["status"] == gp_mod.EVENT_DISMISSED
+    assert out["payout_wei"] == 0
 
-    out = json.loads(gp.settle_curtailment(1))
-    assert out["severity"] == SEV_NORMAL
-    assert out["payout_amount"] == 0
-    dash = json.loads(gp.get_dashboard())
-    assert dash["events"][0]["status"] == EVENT_DISMISSED
-
-
-def test_http_error_unverifiable(monkeypatch):
-    gp = _new_contract()
-    gp.open_hedge(BUYER, "Alpine Hydro", "ENTSO-E", 90, 5000, 400, "Curtailment")
-    gp.report_curtailment(1, "https://example.org/503", "2026-12-14T12:00Z")
-    monkeypatch.setattr(gl.nondet.web, "get", lambda _url: _Resp(503, "Unavailable"))
-
-    out = json.loads(gp.settle_curtailment(1))
-    assert out["severity"] == SEV_UNVERIFIABLE
-    assert out["payout_amount"] == 0
+    # Hedge expires -> generator reclaims unused 50,000 wei
+    gl.message.timestamp += 86401
+    assert c.expire_hedge(hid) == 50_000
+    gl.message.sender_address = GENERATOR
+    assert c.claim_payout() == 50_000
+    assert json.loads(c.get_accounting())["conservation_ok"] is True
 
 
-def test_validation_guards():
-    gp = _new_contract()
-    with pytest.raises(gl.vm.UserError):
-        gp.open_hedge("not-an-address", "Site", "ERCOT", 100, 1000, 100, "Rule")
-    with pytest.raises(gl.vm.UserError):
-        gp.open_hedge(BUYER, "Site", "ERCOT", 0, 1000, 100, "Rule")
+def test_hallucinated_quote_and_transient_http(monkeypatch):
+    c = _new_contract()
+    hid = _open(c, 40_000, 400, "ERCOT")
+    gl.message.sender_address = BUYER
+    eid = c.report_curtailment(hid, "https://ercot.com/test.txt", "2026-12-14T15:00Z")
+
+    # Transient HTTP 503 reverts without dismissing event
+    monkeypatch.setattr(gl.nondet.web, "get", lambda _u: _Resp(503, "Overloaded"))
+    with pytest.raises(gl.vm.UserError, match="TRANSIENT"):
+        c.settle_curtailment(eid)
+
+    # Hallucinated quote downgrades EMERGENCY_SHED to UNVERIFIABLE_SOURCE / DISMISSED
+    monkeypatch.setattr(gl.nondet.web, "get", lambda _u: _Resp(200, "Unrelated news article about sports."))
+    monkeypatch.setattr(
+        gl.nondet,
+        "exec_prompt",
+        lambda _p, response_format="json": json.dumps({
+            "severity": gp_mod.SEV_EMERGENCY,
+            "curtailed_mw_note": "500 MW",
+            "quote": "FABRICATED QUOTE NOT IN BULLETIN",
+        }),
+    )
+    out = json.loads(c.settle_curtailment(eid))
+    assert out["severity"] == gp_mod.SEV_UNVERIFIABLE
+    assert out["status"] == gp_mod.EVENT_DISMISSED
+    assert out["payout_wei"] == 0
