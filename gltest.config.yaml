@@ -1,5 +1,9 @@
 networks:
-  studionet:
-    rpc_url: https://studio.genlayer.com/api
+  default: localnet
   localnet:
-    rpc_url: http://localhost:4000/api
+    url: http://127.0.0.1:4000/api
+  studionet:
+    url: https://studio.genlayer.com/api
+paths:
+  contracts: contracts
+  artifacts: .gltest_artifacts
