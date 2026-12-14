@@ -1,0 +1,70 @@
+{
+  "network": "studionet",
+  "rpc_url": "https://studio.genlayer.com/api",
+  "explorer_url": "https://explorer-studio.genlayer.com/address/0xCCe3368193be3D85079397db5eA65f9699F474Fe",
+  "contract_name": "GridPulse",
+  "contract_address": "0xCCe3368193be3D85079397db5eA65f9699F474Fe",
+  "deployer": "0x2D3c860c831f11b50fde5eD26ab553a28824abAb",
+  "buyer": "0x617d422fea9107aB871CB51f50170EdF50fCe669",
+  "deployed_at": "2026-12-14T16:22:13.992656+00:00",
+  "transactions": {
+    "deploy": "0x52a5700a4083c340901f7621998894914344245a787d4665595c7fee5bbf1c2c",
+    "open_hedge_1": "0x7a9ecf1c21884012c6d47a58e57dc3bfc428b3d321b7cb1ae5e85997ffd6bf60",
+    "open_hedge_2": "0xcee74bb591c2acd19536e61104aba8d48109e5491c43e6fbfa08a025dda09723",
+    "report_curtailment": "0x7a04787c9209f46116f1b1d9546ef5c8c7c28b9c0edcbcb8bef5fa17b5a73026",
+    "settle_curtailment": "0x6f8063a2252f71a81ae1963086634742fa00947bdf873cdeb05c95403059d27e"
+  },
+  "dashboard": {
+    "events": [
+      {
+        "bulletin_url": "https://www.rfc-editor.org/rfc/rfc2119.txt",
+        "credit_adjustment_mwh": 0,
+        "event_id": 1,
+        "hedge_id": 1,
+        "payout_amount": 0,
+        "quote": "",
+        "reporter": "0x2D3c860c831f11b50fde5eD26ab553a28824abAb",
+        "severity": "UNVERIFIABLE_SOURCE",
+        "slice_digest": "7fb6ed88527304c4bfb49d528ce850a7cf45534543baf840cd2911e54829f8ed",
+        "status": "DISMISSED",
+        "window_label": "2026-12-14T16:00Z"
+      }
+    ],
+    "hedges": [
+      {
+        "buyer": "0x617d422fea9107aB871CB51f50170EdF50fCe669",
+        "capacity_mw": 180,
+        "carbon_credits_mwh": 1200,
+        "events_settled": 0,
+        "generator": "0x2D3c860c831f11b50fde5eD26ab553a28824abAb",
+        "grid_region": "ERCOT",
+        "hedge_id": 1,
+        "notional_pool": 20000,
+        "remaining_pool": 20000,
+        "site_name": "West Texas Wind Array 4",
+        "status": "ACTIVE",
+        "trigger_rule": "Trigger on ERCOT EEA Level 2/3 or forced transmission curtailment."
+      },
+      {
+        "buyer": "0x617d422fea9107aB871CB51f50170EdF50fCe669",
+        "capacity_mw": 240,
+        "carbon_credits_mwh": 900,
+        "events_settled": 0,
+        "generator": "0x2D3c860c831f11b50fde5eD26ab553a28824abAb",
+        "grid_region": "CAISO",
+        "hedge_id": 2,
+        "notional_pool": 15000,
+        "remaining_pool": 15000,
+        "site_name": "Mojave Solar Park B",
+        "status": "ACTIVE",
+        "trigger_rule": "Trigger on CAISO Flex Alert or economic dispatch curtailment advisory."
+      }
+    ],
+    "stats": {
+      "event_count": 1,
+      "hedge_count": 2,
+      "total_notional_locked": 35000,
+      "total_settled_payouts": 0
+    }
+  }
+}
